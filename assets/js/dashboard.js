@@ -537,6 +537,99 @@
         mensaje(msgFt, "Cambios guardados.", true);
     });
 
+    // ---------- Apariencia (colores) ----------
+    const CAMPOS_COLOR = [
+        { k: "principal", nombre: "Principal", uso: "Velo sobre las fotos de portada, textos del menú, enlaces y filtros" },
+        { k: "secundario", nombre: "Secundario", uso: "Bordes de las etiquetas de la portada" },
+        { k: "accent", nombre: "Acento", uso: "Detalles: rayas de las estadísticas y viñetas" },
+        { k: "boton", nombre: "Botones", uso: "Hablemos, Ver servicio y WhatsApp" },
+        { k: "fondoClaro", nombre: "Fondo claro", uso: "Fondo del menú superior" },
+        { k: "textoClaro", nombre: "Texto claro", uso: "Título y etiquetas de la portada; tiñe el fondo de la página" },
+    ];
+    const formTema = $("formTema");
+    let tema = { id: "clasico", colores: { ...Tema.TEMAS.clasico.colores } };
+
+    $("colores").innerHTML = CAMPOS_COLOR.map((c) => `
+      <div class="color-campo">
+        <input type="color" id="color-${c.k}" data-color="${c.k}" aria-describedby="uso-${c.k}">
+        <label for="color-${c.k}">${esc(c.nombre)} <code id="hex-${c.k}"></code></label>
+        <small id="uso-${c.k}">${esc(c.uso)}</small>
+      </div>`).join("");
+
+    function renderTemas() {
+        const opciones = [
+            ...Object.entries(Tema.TEMAS).map(([id, t]) => ({ id, nombre: t.nombre, colores: t.colores })),
+            { id: "personalizado", nombre: "Personalizado", colores: tema.colores },
+        ];
+        $("temas").innerHTML = opciones.map((o) => `
+      <button type="button" class="tema-opcion" role="radio" data-tema="${o.id}" aria-checked="${o.id === tema.id}">
+        <span class="tema-opcion__muestras">
+          ${CAMPOS_COLOR.map((c) => `<span style="background:${o.colores[c.k]}"></span>`).join("")}
+        </span>
+        ${esc(o.nombre)}
+      </button>`).join("");
+    }
+
+    function renderColores() {
+        for (const c of CAMPOS_COLOR) {
+            $(`color-${c.k}`).value = tema.colores[c.k].toLowerCase();
+            $(`hex-${c.k}`).textContent = tema.colores[c.k].toUpperCase();
+        }
+        Tema.aplicar(tema.colores, $("temaPreview"));
+    }
+
+    // La vista previa usa la primera foto y el título de la portada, si existen
+    function renderPreviewPortada() {
+        const p = state.portada && state.portada.editado ? state.portada : null;
+        if (p && p.imagenes && p.imagenes.length) $("tpFoto").src = p.imagenes[0];
+        if (p && p.titulo) $("tpTitulo").textContent = p.titulo;
+        if (p && p.tags && p.tags.length) {
+            $("tpTags").innerHTML = p.tags.slice(0, 4).map((t) => `<li>${esc(t)}</li>`).join("");
+        }
+    }
+
+    function cargarTema() {
+        const t = state.tema;
+        tema = t && t.colores
+            ? { id: t.id || "personalizado", colores: Tema.normalizar(t.colores) }
+            : { id: "clasico", colores: { ...Tema.TEMAS.clasico.colores } };
+        renderTemas();
+        renderColores();
+        renderPreviewPortada();
+    }
+
+    $("temas").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-tema]");
+        if (!b) return;
+        const id = b.dataset.tema;
+        // "Personalizado" conserva los colores actuales para seguir ajustándolos
+        if (Tema.TEMAS[id]) tema.colores = { ...Tema.TEMAS[id].colores };
+        tema.id = id;
+        renderTemas();
+        renderColores();
+    });
+
+    $("colores").addEventListener("input", (e) => {
+        const k = e.target.dataset.color;
+        if (!k) return;
+        tema.colores[k] = e.target.value.toUpperCase();
+        tema.id = "personalizado";
+        renderTemas();
+        renderColores();
+    });
+
+    formTema.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msgTema = $("msgTema");
+        const btn = formTema.querySelector("button[type=submit]");
+        btn.disabled = true;
+        const error = await enviar(API.put("/api/tema", tema));
+        btn.disabled = false;
+        if (error) return mensaje(msgTema, error, false);
+        cargarTema();
+        mensaje(msgTema, "Colores guardados. Recarga la web para verlos.", true);
+    });
+
     // ---------- Cerrar sesión ----------
     $("logout").addEventListener("click", async () => {
         await Auth.logout();
@@ -556,6 +649,7 @@
         cargarNosotros();
         cargarPortada();
         cargarFooter();
+        cargarTema();
     }
 
     addDestacado();

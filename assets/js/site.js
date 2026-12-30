@@ -18,11 +18,22 @@
             const d = await res.json();
             return {
                 categorias: d.categorias || [], servicios: d.servicios || [], nosotros: d.nosotros || null,
-                portada: d.portada || null, footer: d.footer || null,
+                portada: d.portada || null, footer: d.footer || null, tema: d.tema || null,
             };
         } catch (_) {
             return { categorias: [], servicios: [], nosotros: null, portada: null, footer: null };
         }
+    }
+
+    /* ---------- Colores (elegidos en el panel → Apariencia) ---------- */
+    function renderTema() {
+        if (!window.Tema) return;
+        // Si nunca se eligió un tema, se usa el clásico (el que trae el CSS)
+        const colores = data.tema && data.tema.colores ? data.tema.colores : Tema.TEMAS.clasico.colores;
+        const c = Tema.aplicar(colores);
+        Tema.guardarLocal(c); // para pintar estos colores al instante la próxima visita
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = c.principal;
     }
 
     /* ---------- Portada: carrusel, título y etiquetas ---------- */
@@ -298,6 +309,7 @@
     /* ---------- Inicio ---------- */
     (async () => {
         data = await leer();
+        renderTema();
         renderPortada();
         renderFooter();
         renderNosotros();

@@ -4,10 +4,23 @@
 
 /* ---------- Variables ---------- */
 :root {
-    --blue: #012034;
-    --blue-hover: #0b3a58;
-    --blue-tint: #e7eef3;
-    --accent: #ff8516;
+    /* ---- Tema de colores ----
+       Estos 6 valores los cambia el panel (Apariencia) mediante assets/js/tema.js.
+       Aquí está el tema "Clásico", que se usa si no se ha elegido otro. */
+    --principal: #012034;      /* enlaces, filtros, degradado de la portada */
+    --secundario: #ffffff;     /* bordes de las etiquetas de la portada */
+    --accent: #ff8516;         /* detalles: rayas, viñetas, foco */
+    --boton: #012034;          /* botones (Hablemos, Ver servicio, WhatsApp) */
+    --fondo-claro: #ffffff;    /* menú superior */
+    --texto-claro: #ffffff;    /* título y etiquetas de la portada, fondo de página */
+    /* Texto sobre los botones: tema.js elige blanco u oscuro según el contraste */
+    --boton-texto: #ffffff;
+
+    /* Derivados (no se editan) */
+    --blue: var(--principal);
+    --blue-hover: color-mix(in srgb, var(--boton) 82%, #000);
+    --blue-tint: color-mix(in srgb, var(--principal) 9%, #fff);
+    --page-bg: color-mix(in srgb, var(--texto-claro) 60%, #fff);
     --ink: #111;
     --muted: #555;
     --line: #d9d9d9;
@@ -42,7 +55,7 @@ html {
 body {
     font-family: var(--font-sans);
     color: var(--ink);
-    background: #fff;
+    background: var(--page-bg);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
 }
@@ -135,8 +148,8 @@ textarea {
 }
 
 .btn--primary {
-    background: var(--blue);
-    color: #fff;
+    background: var(--boton);
+    color: var(--boton-texto);
 }
 
 .btn--sm {
@@ -167,10 +180,10 @@ textarea {
     display: flex;
     align-items: flex-end;
     padding: 120px var(--gutter) clamp(64px, 12vh, 120px);   /* espacio arriba para el nav */
-    color: #fff;
+    color: var(--texto-claro);
     overflow: hidden;
     isolation: isolate;
-    background: linear-gradient(135deg, #0b1f3a, #0e6b5a);
+    background: linear-gradient(135deg, var(--principal), color-mix(in srgb, var(--principal) 60%, var(--accent)));
 }
 
 /* Carrusel de fondo: las imágenes se funden una sobre otra */
@@ -184,7 +197,11 @@ textarea {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, .3), rgba(0, 0, 0, .65));
+    /* Velo sobre la foto teñido con el color principal: más claro arriba, más oscuro abajo */
+    background: linear-gradient(to bottom,
+            color-mix(in srgb, var(--principal) 25%, transparent),
+            color-mix(in srgb, var(--principal) 45%, transparent) 45%,
+            color-mix(in srgb, var(--principal) 82%, transparent));
 }
 
 .hero__slide {
@@ -213,7 +230,7 @@ textarea {
     width: 10px;
     height: 10px;
     padding: 0;
-    border: 1px solid rgba(255, 255, 255, .8);
+    border: 1px solid var(--texto-claro);
     border-radius: 50%;
     background: transparent;
     cursor: pointer;
@@ -221,7 +238,7 @@ textarea {
 }
 
 .hero__dots button[aria-current="true"] {
-    background: #fff;
+    background: var(--texto-claro);
     transform: scale(1.2);
 }
 
@@ -240,13 +257,13 @@ textarea {
     align-items: center;
     gap: 8px;
     padding: 8px 12px;
-    background: rgba(255, 255, 255, .9);
+    background: color-mix(in srgb, var(--fondo-claro) 92%, transparent);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     border-radius: 8px;
     font-family: var(--font-sans);
     font-size: .875rem;
-    color: var(--ink);
+    color: color-mix(in srgb, var(--principal) 85%, #000);
     white-space: nowrap;
 }
 
@@ -257,7 +274,7 @@ textarea {
 }
 
 .nav a:not(.btn):hover {
-    background: rgba(0, 0, 0, .07);
+    background: color-mix(in srgb, var(--principal) 9%, transparent);
 }
 
 .hero__content {
@@ -285,9 +302,9 @@ textarea {
 
 .hero__tags li {
     padding: 6px 14px;
-    border: 1px solid rgba(255, 255, 255, .6);
+    border: 1px solid color-mix(in srgb, var(--secundario) 75%, transparent);
     border-radius: 999px;
-    background: rgba(255, 255, 255, .14);
+    background: color-mix(in srgb, var(--principal) 22%, transparent);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
 }
@@ -423,7 +440,7 @@ textarea {
 .pill--active,
 .pill--active:hover {
     background: var(--blue);
-    color: #fff;
+    color: var(--principal-texto, #fff);
 }
 
 .filters__more {

@@ -70,7 +70,11 @@ const VACIO = () => ({
     nosotros: { imagen: "", titulo: "", stats: Array.from({ length: 4 }, () => ({ valor: "", texto: "" })) },
     portada: { titulo: "", tags: [], imagenes: [], intervalo: 5 },
     footer: { texto: "", nombre: "", instagram: "", telefono: "", direccion: "", horarios: [] },
+    tema: null, // null = tema clásico del CSS
 });
+
+const COLORES_TEMA = ["principal", "secundario", "accent", "boton", "fondoClaro", "textoClaro"];
+const TEMAS_VALIDOS = ["clasico", "tierra", "personalizado"];
 
 function texto(v, campo, max, obligatorio = true) {
     const s = typeof v === "string" ? v.trim() : "";
@@ -382,6 +386,21 @@ function crearApi(store, { trustProxy = false, cookieSegura = false } = {}) {
                 direccion: texto(b.direccion, "la dirección", 120, false),
                 horarios,
             };
+            await store.guardarDb(db);
+            return enviar(res, 200, db);
+        }
+
+        // Colores del sitio
+        if (metodo === "PUT" && ruta === "/api/tema") {
+            const b = await leerJson(req);
+            const id = TEMAS_VALIDOS.includes(b.id) ? b.id : "personalizado";
+            const colores = {};
+            for (const k of COLORES_TEMA) {
+                const v = b.colores && b.colores[k];
+                if (typeof v !== "string" || !/^#[0-9a-fA-F]{6}$/.test(v)) throw new ErrorCliente("Color no válido. Usa el formato #RRGGBB.");
+                colores[k] = v.toUpperCase();
+            }
+            db.tema = { id, colores };
             await store.guardarDb(db);
             return enviar(res, 200, db);
         }

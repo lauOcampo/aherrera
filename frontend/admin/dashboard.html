@@ -15,6 +15,8 @@
     <script src="../../assets/js/api.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/guard.js"></script>
+    <!-- data-sin-aplicar: el panel conserva sus colores; el tema solo se ve en la vista previa -->
+    <script src="../../assets/js/tema.js" data-sin-aplicar></script>
 </head>
 
 <body>
@@ -29,6 +31,7 @@
             <button class="nav-btn" data-view="nosotros">Acerca de</button>
             <button class="nav-btn" data-view="portada">Portada</button>
             <button class="nav-btn" data-view="footer">Pie de página</button>
+            <button class="nav-btn" data-view="apariencia">Apariencia</button>
         </nav>
 
         <div class="sidebar__actions">
@@ -272,6 +275,58 @@
                     <button type="submit" class="btn btn--primary">Guardar cambios</button>
                 </div>
             </form>
+        </section>
+
+        <!-- ========== APARIENCIA (colores) ========== -->
+        <section class="view" id="view-apariencia">
+            <header class="view__head">
+                <h1>Apariencia</h1>
+                <p>Elige la paleta de colores de la web. Puedes partir de un tema y ajustar cada color.</p>
+            </header>
+
+            <form class="panel" id="formTema" novalidate>
+                <h2>Tema</h2>
+                <div class="temas" id="temas" role="radiogroup" aria-label="Temas de colores"></div>
+
+                <h2>Colores</h2>
+                <div class="colores" id="colores"></div>
+
+                <p class="msg" id="msgTema" role="alert"></p>
+
+                <div class="actions">
+                    <button type="submit" class="btn btn--primary">Guardar colores</button>
+                </div>
+            </form>
+
+            <div class="panel">
+                <h2>Vista previa</h2>
+                <div class="tema-preview" id="temaPreview">
+                    <div class="tp__hero">
+                        <img class="tp__foto" id="tpFoto" src="../../assets/img/portada2.png" alt="">
+                        <div class="tp__nav">
+                            <span>Nosotros</span><span>Servicios</span><span>Contacto</span>
+                            <span class="tp__btn">Hablemos</span>
+                        </div>
+                        <div class="tp__content">
+                            <p class="tp__titulo" id="tpTitulo">Donde el material se convierte en espacios</p>
+                            <ul class="tp__tags" id="tpTags">
+                                <li>Revestimientos</li><li>Microcemento</li><li>Multicapa</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="tp__body">
+                        <div class="tp__pills">
+                            <span class="tp__pill tp__pill--on">Todos</span><span class="tp__pill">Pisos</span>
+                        </div>
+                        <div class="tp__card">
+                            <span class="tp__raya"></span>
+                            <strong>Microcemento</strong>
+                            <ul><li>Alta resistencia</li><li>Sin juntas</li></ul>
+                            <span class="tp__btn">Ver Servicio</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
     </main>
 
